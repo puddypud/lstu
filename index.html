@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>watrmelns</title>
-<link rel="icon" type="image/jpeg" href="https://cdn.discordapp.com/avatars/687030267860353129/6c393286a33ad5e91f9febb86fb509c0.webp?size=1280">
+<title>Video</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Video">
+<meta property="og:image" content="https://i.redd.it/v0hc9jp7zakc1.jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://i.redd.it/v0hc9jp7zakc1.jpeg">
+<link rel="icon" type="image/jpeg" href="https://files.catbox.moe/ndo3le.jpg">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   video {
@@ -22,9 +27,26 @@
 </style>
 </head>
 <body>
-<video id="v" src="https://files.catbox.moe/9238uf.mp4" autoplay muted loop playsinline></video>
+<video id="v" src="https://files.catbox.moe/9238uf.mp4" autoplay loop playsinline></video>
 <img id="bouncer" src="https://files.catbox.moe/ndo3le.jpg" alt="">
 <script>
+  // Autoplay with sound. If the browser blocks it, play muted and
+  // turn the sound on at the first click, tap or key press.
+  const v = document.getElementById('v');
+  const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  function unmute() {
+    v.muted = false;
+    v.play().then(() => {
+      events.forEach(e => removeEventListener(e, unmute));
+    }).catch(() => { v.muted = true; v.play(); });
+  }
+  v.muted = false;
+  v.play().catch(() => {
+    v.muted = true;
+    v.play();
+    events.forEach(e => addEventListener(e, unmute));
+  });
+
   const img = document.getElementById('bouncer');
 
   // Position of the image's center, and its speed in pixels per second
