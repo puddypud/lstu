@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Video</title>
+<link rel="icon" type="image/jpeg" href="https://cdn.discordapp.com/avatars/687030267860353129/6c393286a33ad5e91f9febb86fb509c0.webp?size=1280">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   video {
@@ -11,26 +12,78 @@
     width: 100%; height: 100%;
     object-fit: cover; /* fills the whole screen; change to "contain" to show the full frame */
   }
-  #sound {
-    position: fixed; right: 16px; bottom: 16px;
-    padding: 10px 16px; border: 0; border-radius: 999px;
-    background: rgba(0,0,0,.6); color: #fff;
-    font: 15px system-ui, sans-serif; cursor: pointer;
+  #bouncer {
+    position: fixed; left: 0; top: 0;
+    width: 25vmin; height: auto; /* change 25vmin to resize the image */
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
   }
-  #sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 </style>
 </head>
 <body>
 <video id="v" src="https://files.catbox.moe/9238uf.mp4" autoplay muted loop playsinline></video>
-<button id="sound" type="button">Turn sound on</button>
+<img id="bouncer" src="https://files.catbox.moe/ndo3le.jpg" alt="">
 <script>
-  const v = document.getElementById('v');
-  const b = document.getElementById('sound');
-  b.addEventListener('click', () => {
-    v.muted = !v.muted;
-    v.play();
-    b.textContent = v.muted ? 'Turn sound on' : 'Turn sound off';
-  });
+  const img = document.getElementById('bouncer');
+
+  // Position of the image's center, and its speed in pixels per second
+  let x = innerWidth / 2, y = innerHeight / 2;
+  let vx = 260, vy = 200;
+  let angle = 0;
+  let hitX = 0, hitY = 0; // squash strength after hitting a wall
+  let last = performance.now();
+
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const t = now / 1000;
+    const w = img.offsetWidth, h = img.offsetHeight;
+
+    // Grow and shrink (between 0.55x and 1.45x)
+    const scale = 1 + 0.45 * Math.sin(t * 1.8);
+
+    // Spin, speeding up, slowing down and sometimes reversing
+    angle += (120 + 240 * Math.sin(t * 0.6)) * dt;
+
+    // Full flip for 1 second out of every 5
+    const cycle = t % 5;
+    const flip = cycle < 1 ? Math.cos(cycle * Math.PI * 2) : 1;
+
+    // Move
+    x += vx * dt;
+    y += vy * dt;
+
+    // Half-width and half-height of the rotated, scaled image
+    const rad = angle * Math.PI / 180;
+    const c = Math.abs(Math.cos(rad)), s = Math.abs(Math.sin(rad));
+    const halfW = scale * (w * c + h * s) / 2;
+    const halfH = scale * (w * s + h * c) / 2;
+
+    // Bounce off the edges
+    if (x - halfW <= 0)           { x = halfW;               vx = Math.abs(vx);  hitX = 1; }
+    if (x + halfW >= innerWidth)  { x = innerWidth - halfW;  vx = -Math.abs(vx); hitX = 1; }
+    if (y - halfH <= 0)           { y = halfH;               vy = Math.abs(vy);  hitY = 1; }
+    if (y + halfH >= innerHeight) { y = innerHeight - halfH; vy = -Math.abs(vy); hitY = 1; }
+
+    // Squash and stretch, fading out after each hit
+    hitX = Math.max(0, hitX - dt * 4);
+    hitY = Math.max(0, hitY - dt * 4);
+    const squashX = 1 - 0.3 * hitX + 0.2 * hitY;
+    const squashY = 1 - 0.3 * hitY + 0.2 * hitX;
+
+    img.style.transform =
+      `translate(${x - w / 2}px, ${y - h / 2}px) ` +
+      `scale(${squashX}, ${squashY}) ` +
+      `rotate(${angle}deg) ` +
+      `scale(${scale * flip}, ${scale})`;
+
+    // Slowly cycle the colors every other 8 seconds
+    img.style.filter = (t % 16 < 8) ? 'none' : `hue-rotate(${(t % 8) * 45}deg)`;
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 </script>
 </body>
 </html>
