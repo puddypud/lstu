@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  video {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; /* fills the whole screen; change to "contain" to show the full frame */
+  }
+  #sound {
+    position: fixed; right: 16px; bottom: 16px;
+    padding: 10px 16px; border: 0; border-radius: 999px;
+    background: rgba(0,0,0,.6); color: #fff;
+    font: 15px system-ui, sans-serif; cursor: pointer;
+  }
+  #sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<video id="v" src="https://files.catbox.moe/9238uf.mp4" autoplay muted loop playsinline></video>
+<button id="sound" type="button">Turn sound on</button>
+<script>
+  const v = document.getElementById('v');
+  const b = document.getElementById('sound');
+  b.addEventListener('click', () => {
+    v.muted = !v.muted;
+    v.play();
+    b.textContent = v.muted ? 'Turn sound on' : 'Turn sound off';
+  });
+</script>
+</body>
+</html>
