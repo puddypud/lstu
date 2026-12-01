@@ -33,11 +33,20 @@
     opacity: 0; transition: opacity .8s; pointer-events: none;
   }
   #cue.show { opacity: .45; }
+  #corner {
+    position: fixed; z-index: 2;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    width: 120vmin; height: auto; /* change 20vmin to resize */
+    pointer-events: none;
+    user-select: none;
+  }
 </style>
 </head>
 <body>
 <video id="v" src="https://files.catbox.moe/9238uf.mp4" autoplay loop playsinline></video>
 <img id="bouncer" src="https://files.catbox.moe/ndo3le.jpg" alt="">
+<img id="corner" src="https://files.catbox.moe/sk8y33.png" alt="">
 <div id="cue">🔇 tap for sound</div>
 <script>
   // Autoplay with sound. If the browser blocks it, play muted and
