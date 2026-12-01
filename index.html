@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>watrmeln</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="top ten moments that shocked the meln community">
+<meta property="og:title" content="u won the 100 robux giveaway">
+<meta name="twitter:title" content="meln">
 <meta property="og:image" content="https://i.redd.it/v0hc9jp7zakc1.jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://i.redd.it/v0hc9jp7zakc1.jpeg">
-<link rel="icon" type="image/jpeg" href="https://files.catbox.moe/ndo3le.jpg">
+<link rel="icon" type="image/webp" href="https://cdn.discordapp.com/avatars/687030267860353129/6c393286a33ad5e91f9febb86fb509c0.webp?size=1280">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   video {
@@ -24,19 +25,30 @@
     user-select: none;
     will-change: transform;
   }
+  #cue {
+    position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    color: #fff; font: 12px system-ui, sans-serif; white-space: nowrap;
+    text-shadow: 0 1px 3px #000;
+    opacity: 0; transition: opacity .8s; pointer-events: none;
+  }
+  #cue.show { opacity: .45; }
 </style>
 </head>
 <body>
 <video id="v" src="https://files.catbox.moe/9238uf.mp4" autoplay loop playsinline></video>
 <img id="bouncer" src="https://files.catbox.moe/ndo3le.jpg" alt="">
+<div id="cue">🔇 tap for sound</div>
 <script>
   // Autoplay with sound. If the browser blocks it, play muted and
   // turn the sound on at the first click, tap or key press.
   const v = document.getElementById('v');
+  const cue = document.getElementById('cue');
   const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   function unmute() {
     v.muted = false;
     v.play().then(() => {
+      cue.classList.remove('show');
       events.forEach(e => removeEventListener(e, unmute));
     }).catch(() => { v.muted = true; v.play(); });
   }
@@ -44,6 +56,7 @@
   v.play().catch(() => {
     v.muted = true;
     v.play();
+    cue.classList.add('show');
     events.forEach(e => addEventListener(e, unmute));
   });
 
